@@ -14,16 +14,17 @@ import (
 // MessageHandler handles Discord MESSAGE_CREATE events
 type MessageHandler struct {
 	customcmds *customcmd.Service
+	authors    authorFilter
 }
 
 // NewMessageHandler creates a new message handler
-func NewMessageHandler(customcmds *customcmd.Service) *MessageHandler {
-	return &MessageHandler{customcmds: customcmds}
+func NewMessageHandler(customcmds *customcmd.Service, allowedBotIDs []string) *MessageHandler {
+	return &MessageHandler{customcmds: customcmds, authors: newAuthorFilter(allowedBotIDs)}
 }
 
 // Handle processes MESSAGE_CREATE events
 func (h *MessageHandler) Handle(s *discordgo.Session, m *discordgo.MessageCreate) {
-	if m.Author.Bot {
+	if h.authors.ignore(m.Author, selfID(s)) {
 		return
 	}
 	if m.GuildID == "" {

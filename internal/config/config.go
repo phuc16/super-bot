@@ -33,6 +33,7 @@ type Config struct {
 	// Discord
 	DiscordToken   string
 	DiscordGuildID string
+	AllowedBotIDs  []string
 
 	// OpenAI
 	OpenAIAPIKey string
@@ -75,12 +76,21 @@ type Config struct {
 // - OPENAI_API_KEY: OpenAI API key (unless MOCK_GPT_API=true)
 // - DB_PASSWORD: MySQL database password
 //
+// Optional: ALLOWED_BOT_IDS is a comma-separated list of Discord bot IDs whose
+// messages are handled like a user's; every other bot is ignored.
+//
 // See env.example for all available configuration options.
 func Load() (*Config, error) {
+	allowedBots, err := ParseIDList(os.Getenv("ALLOWED_BOT_IDS"))
+	if err != nil {
+		return nil, fmt.Errorf("ALLOWED_BOT_IDS: %w", err)
+	}
+
 	cfg := &Config{
 		// Discord
 		DiscordToken:   getEnv("DISCORD_TOKEN", ""),
 		DiscordGuildID: getEnv("DISCORD_GUILD_ID", ""),
+		AllowedBotIDs:  allowedBots,
 
 		// OpenAI
 		OpenAIAPIKey: getEnv("OPENAI_API_KEY", ""),
@@ -205,7 +215,7 @@ func (c *Config) Validate() error {
 		for i, err := range errors {
 			errorMsg += fmt.Sprintf("  %d. %s\n", i+1, err)
 		}
-		return fmt.Errorf(errorMsg)
+		return fmt.Errorf("%s", errorMsg)
 	}
 
 	return nil
