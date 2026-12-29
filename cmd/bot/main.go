@@ -92,7 +92,7 @@ func run() error {
 	exportSvc, customcmdSvc, aiTopicSvc, duelStatsSvc, taskScheduler := initializeServices(storage.GetDB(), discordClient, gptClient, gptQueue, cfg)
 
 	log.Info().Msg("Registering event handlers...")
-	messageHandler := events.NewMessageHandler(customcmdSvc)
+	messageHandler := events.NewMessageHandler(customcmdSvc, cfg.AllowedBotIDs)
 	messageHandler.Register(discordClient.Session)
 
 	log.Info().Msg("Starting task scheduler...")
